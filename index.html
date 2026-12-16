@@ -43,6 +43,8 @@
     .btn-toggle:hover { background: #1f618d; }
     .btn-cancel { background: #7f8c8d; margin-top: 15px; margin-left: 10px; }
     .btn-cancel:hover { background: #95a5a6; }
+    .btn-secondary { background: #34495e; margin-top: 0; padding: 7px 12px; font-size: 12px; }
+    .btn-secondary:hover { background: #2c3e50; }
     
     table { width: 100%; border-collapse: collapse; margin-top: 10px; background: #fff; }
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #ddd; font-size: 13px; }
@@ -78,6 +80,7 @@
     .driver-last-update { font-size: 11px; color: #7f8c8d; text-align: right; margin-top: 4px; }
     
     .card-header-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .filtro-acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .tipologia-group-title { background: #34495e; color: #fff; padding: 10px 15px; border-radius: 6px; margin-top: 20px; margin-bottom: 10px; font-size: 15px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
     .saida-red { color: #e74c3c; font-weight: bold; }
     .saida-green { color: #27ae60; font-weight: bold; }
@@ -247,14 +250,21 @@
     <!-- TOTAIS FINANCEIROS DO MÊS -->
     <div class="card">
       <div class="card-header-flex">
-        <h2>💰 Totais Financeiros Gastos no Mês</h2>
-        <div class="form-group" style="max-width:200px; margin-bottom:0;">
-          <input type="month" id="filtroMesFinanceiro" onchange="calcularTotaisFinanceiros()">
+        <div>
+          <h2>💰 Totais Financeiros Gastos no Mês</h2>
+          <small id="subtituloPeriodoFinanceiro" style="color:#666;">Período selecionado: -</small>
+        </div>
+        <div class="filtro-acoes">
+          <div class="form-group" style="max-width:190px; margin-bottom:0;">
+            <input type="month" id="filtroMesFinanceiro" min="2020-01" max="2035-12" onchange="calcularTotaisFinanceiros()" oninput="calcularTotaisFinanceiros()">
+          </div>
+          <button type="button" class="btn-secondary" onclick="irPara2027()">Ir p/ Jan/2027</button>
+          <button type="button" class="btn-secondary" onclick="verTodosMesesFinanceiro()">Ver Todos</button>
         </div>
       </div>
       <div class="summary-box">
         <div class="kpi-card kpi-success">
-          <h4>Total Mês (Geral)</h4>
+          <h4>Total Período (Geral)</h4>
           <p id="kpiTotalFinanceiroMes">R$ 0,00</p>
         </div>
         <div class="kpi-card">
@@ -781,10 +791,11 @@
   const db = firebase.database();
 
   let cacheVeiculos = {}, cacheFinanceiro = {}, cacheManutencoes = {}, cacheEstoque = {}, cachePneus = {}, cacheAgenda = {}, cacheDescartePneus = {}, cachePlanilhas = {}, cacheMotoristas = {};
+  let mostrarTodosMesesFinanceiro = false;
 
   function parseValorBR(val) {
-    if (!val) return 0;
-    if (typeof val === 'number') return val;
+    if (val === null || val === undefined || val === '') return 0;
+    if (typeof val === 'number') return isNaN(val) ? 0 : val;
     let s = val.toString().trim();
     if (s.includes(',')) { s = s.replace(/\./g, '').replace(',', '.'); }
     const n = parseFloat(s);
@@ -818,7 +829,19 @@
     document.getElementById('filtroMesRelatorio').value = hojeMes;
     document.getElementById('filtroMesFinanceiro').value = hojeMes;
     document.getElementById('filtroMesSaidas').value = hojeMes;
+    calcularTotaisFinanceiros();
   });
+
+  function irPara2027() {
+    mostrarTodosMesesFinanceiro = false;
+    document.getElementById('filtroMesFinanceiro').value = '2027-01';
+    calcularTotaisFinanceiros();
+  }
+
+  function verTodosMesesFinanceiro() {
+    mostrarTodosMesesFinanceiro = true;
+    calcularTotaisFinanceiros();
+  }
 
   // --- MÓDULO MOTORISTAS (COM TIPOLOGIA, VÍNCULO E ORDEM ALFABÉTICA) ---
   function salvarMotorista() {
@@ -1238,7 +1261,7 @@
     }
   }
 
-  // --- MÓDULO FINANCEIRO (COM PLACA, FORNECEDOR E NOTAS SEPARADAS) ---
+  // --- MÓDULO FINANCEIRO (COM PLACA, FORNECEDOR, NOTAS SEPARADAS E FILTRO 2027+) ---
   function toggleFormaPagamento() {
     document.getElementById('lblDataPagamento').textContent = (document.getElementById('formaPagamento').value === 'PIX') ? 'Data Pagamento PIX' : 'Data Vencimento';
   }
@@ -1333,6 +1356,7 @@
 
       const txtPecas = item.numNotaPecas ? `<b>${item.numNotaPecas}</b>: R$ ${formatarMoeda(item.valorPecas)}` : '-';
       const txtServ = item.numNotaServico ? `<b>${item.numNotaServico}</b>: R$ ${formatarMoeda(item.valorServico)}` : '-';
+      const totalItem = item.valorTotal !== undefined ? parseValorBR(item.valorTotal) : (parseValorBR(item.valorPecas) + parseValorBR(item.valorServico));
 
       const tr = document.createElement('tr');
       tr.innerHTML = `
@@ -1341,7 +1365,7 @@
         <td><b>${item.fornecedor}</b></td>
         <td>${txtPecas}</td>
         <td>${txtServ}</td>
-        <td><b>R$ ${formatarMoeda(item.valorTotal || (item.valorPecas + item.valorServico))}</b></td>
+        <td><b>R$ ${formatarMoeda(totalItem)}</b></td>
         <td>${item.dataEmissao ? item.dataEmissao.split('-').reverse().join('/') : '-'}</td>
         <td>${item.dataVencimento ? item.dataVencimento.split('-').reverse().join('/') : 'N/A'}</td>
         <td>${badgeStatus}</td>
@@ -1358,16 +1382,29 @@
   });
 
   function calcularTotaisFinanceiros() {
-    const filtroMes = document.getElementById('filtroMesFinanceiro').value;
+    const inputMes = document.getElementById('filtroMesFinanceiro');
+    const filtroMes = inputMes ? inputMes.value : '';
+    const subtitulo = document.getElementById('subtituloPeriodoFinanceiro');
+
     let totalTransporte = 0;
     let totalCDR = 0;
     let totalGeral = 0;
 
+    if (mostrarTodosMesesFinanceiro) {
+      if (subtitulo) subtitulo.textContent = 'Período selecionado: Todos os meses/anos';
+    } else {
+      if (subtitulo) subtitulo.textContent = `Período selecionado: ${filtroMes || 'Nenhum'}`;
+    }
+
     Object.keys(cacheFinanceiro).forEach(k => {
       const item = cacheFinanceiro[k];
-      const dtRef = item.dataVencimento || item.dataEmissao;
-      if (dtRef && dtRef.substring(0, 7) === filtroMes) {
-        const val = item.valorTotal || (parseValorBR(item.valorPecas) + parseValorBR(item.valorServico));
+      const dtRef = String(item.dataVencimento || item.dataEmissao || '');
+      const mesItem = dtRef.substring(0, 7);
+
+      const correspondeMes = mostrarTodosMesesFinanceiro || (!filtroMes) || (mesItem === filtroMes);
+
+      if (correspondeMes) {
+        const val = item.valorTotal !== undefined ? parseValorBR(item.valorTotal) : (parseValorBR(item.valorPecas) + parseValorBR(item.valorServico));
         totalGeral += val;
         if (item.setor === 'CDR') {
           totalCDR += val;
