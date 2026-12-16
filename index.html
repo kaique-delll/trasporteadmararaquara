@@ -70,12 +70,13 @@
     .kpi-purple { border-left-color: #8e44ad; }
     .sync-status { display: inline-block; padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-left: 10px; background: #27ae60; color: white; }
     
-    .driver-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin-top: 10px; }
+    .driver-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 10px; margin-top: 10px; }
     .driver-card { background: #f8f9fa; border: 1px solid #e2e8f0; border-left: 4px solid #27ae60; padding: 10px 15px; border-radius: 6px; display: flex; flex-direction: column; justify-content: center; }
     .driver-card.card-baixa-saida { border-left-color: #e74c3c; background-color: #fdf2f2; }
-    .driver-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .driver-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 8px; }
     .driver-name { font-weight: bold; color: #2c3e50; font-size: 14px; }
-    .driver-count { background: #27ae60; color: white; padding: 3px 10px; border-radius: 12px; font-weight: bold; font-size: 12px; }
+    .driver-sub { font-size: 12px; color: #555; margin-bottom: 4px; }
+    .driver-count { background: #27ae60; color: white; padding: 3px 10px; border-radius: 12px; font-weight: bold; font-size: 12px; white-space: nowrap; }
     .driver-count.count-red { background: #e74c3c; }
     .driver-last-update { font-size: 11px; color: #7f8c8d; text-align: right; margin-top: 4px; }
     
@@ -256,9 +257,9 @@
         </div>
         <div class="filtro-acoes">
           <div class="form-group" style="max-width:190px; margin-bottom:0;">
-            <input type="month" id="filtroMesFinanceiro" min="2020-01" max="2035-12" onchange="calcularTotaisFinanceiros()" oninput="calcularTotaisFinanceiros()">
+            <input type="month" id="filtroMesFinanceiro" min="2020-01" max="2035-12" onchange="selecionarMesFinanceiro()" oninput="selecionarMesFinanceiro()">
           </div>
-          <button type="button" class="btn-secondary" onclick="irPara2027()">Ir p/ Jan/2027</button>
+          <button type="button" class="btn-secondary" onclick="irPara2027Financeiro()">Ir p/ Jan/2027</button>
           <button type="button" class="btn-secondary" onclick="verTodosMesesFinanceiro()">Ver Todos</button>
         </div>
       </div>
@@ -304,10 +305,16 @@
     <!-- 3. SAÍDAS E VIAGENS COM DESTAQUE DE SAÍDAS < 15 EM VERMELHO -->
     <div class="card">
       <div class="card-header-flex">
-        <h2>🚚 Totais de Saídas por Motorista (&lt; 15 Saídas em Vermelho)</h2>
-        <div class="form-group" style="max-width:200px; margin-bottom:0;">
-          <label style="font-size:11px;">Mês Referência</label>
-          <input type="month" id="filtroMesSaidas" onchange="renderizarResumoSaidasPlanilha()">
+        <div>
+          <h2>🚚 Totais de Saídas (Da Casa por Nome / Agregados por Placa)</h2>
+          <small id="subtituloPeriodoSaidas" style="color:#666;">Período selecionado: -</small>
+        </div>
+        <div class="filtro-acoes">
+          <div class="form-group" style="max-width:190px; margin-bottom:0;">
+            <input type="month" id="filtroMesSaidas" min="2020-01" max="2035-12" onchange="selecionarMesSaidas()" oninput="selecionarMesSaidas()">
+          </div>
+          <button type="button" class="btn-secondary" onclick="irPara2027Saidas()">Ir p/ Jan/2027</button>
+          <button type="button" class="btn-secondary" onclick="verTodosMesesSaidas()">Ver Todos</button>
         </div>
       </div>
       <div id="driverSummary" class="driver-list">
@@ -323,7 +330,7 @@
         <thead>
           <tr>
             <th>Veículo / Placa</th>
-            <th>Total de Saídas no Mês</th>
+            <th>Total de Saídas no Período</th>
             <th>Motorista Vinculado</th>
             <th>Tipologia</th>
             <th>Vínculo</th>
@@ -692,12 +699,12 @@
     <div class="card">
       <h2>📁 Importar Planilha de Cargas e Entregas</h2>
       <p style="font-size:13px; color:#666; margin-bottom:15px;">
-        Selecione o arquivo da sua planilha mensal (<b>.xlsx, .xls ou .csv</b>). O sistema atualizará automaticamente as saídas por motorista, veículos e entregas do mês!
+        Selecione o arquivo da sua planilha mensal (<b>.xlsx, .xls ou .csv</b>). O sistema atualizará automaticamente as saídas por motorista (Da Casa agrupados pelo nome) e por placa (Agregados/Terceiros)!
       </p>
       <div class="form-grid">
         <div class="form-group">
           <label>Mês / Ano da Planilha</label>
-          <input type="month" id="impMesAno" required>
+          <input type="month" id="impMesAno" min="2020-01" max="2035-12" required>
         </div>
         <div class="form-group">
           <label>Arquivo da Planilha (.xlsx, .xls, .csv)</label>
@@ -711,7 +718,7 @@
       <h2>📊 Resumo Consolidado do Mês</h2>
       <div class="form-group" style="max-width:250px; margin-bottom:15px;">
         <label>Selecione o Mês para Visualizar</label>
-        <input type="month" id="filtroMesRelatorio" onchange="renderizarRelatorioPlanilhas()">
+        <input type="month" id="filtroMesRelatorio" min="2020-01" max="2035-12" onchange="renderizarRelatorioPlanilhas()" oninput="renderizarRelatorioPlanilhas()">
       </div>
       <div class="summary-box">
         <div class="kpi-card kpi-success">
@@ -792,6 +799,29 @@
 
   let cacheVeiculos = {}, cacheFinanceiro = {}, cacheManutencoes = {}, cacheEstoque = {}, cachePneus = {}, cacheAgenda = {}, cacheDescartePneus = {}, cachePlanilhas = {}, cacheMotoristas = {};
   let mostrarTodosMesesFinanceiro = false;
+  let mostrarTodosMesesSaidas = false;
+
+  // Normaliza placa removendo traços/espaços para bater exato (ex: ABC-1234 == ABC1234)
+  function normalizarPlaca(placa) {
+    if (!placa) return '';
+    return String(placa).toUpperCase().replace(/[^A-Z0-9]/g, '').trim();
+  }
+
+  // Normaliza nome removendo acentos, espaços duplicados e padronizando maiúsculas/minúsculas
+  function normalizarNomeChave(nome) {
+    if (!nome) return '';
+    return String(nome)
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toUpperCase();
+  }
+
+  function formatarNomeExibicao(nome) {
+    if (!nome) return '';
+    return String(nome).replace(/\s+/g, ' ').trim();
+  }
 
   function parseValorBR(val) {
     if (val === null || val === undefined || val === '') return 0;
@@ -830,9 +860,16 @@
     document.getElementById('filtroMesFinanceiro').value = hojeMes;
     document.getElementById('filtroMesSaidas').value = hojeMes;
     calcularTotaisFinanceiros();
+    renderizarResumoSaidasPlanilha();
   });
 
-  function irPara2027() {
+  // --- CONTROLES DE PERÍODO FINANCEIRO ---
+  function selecionarMesFinanceiro() {
+    mostrarTodosMesesFinanceiro = false;
+    calcularTotaisFinanceiros();
+  }
+
+  function irPara2027Financeiro() {
     mostrarTodosMesesFinanceiro = false;
     document.getElementById('filtroMesFinanceiro').value = '2027-01';
     calcularTotaisFinanceiros();
@@ -843,10 +880,59 @@
     calcularTotaisFinanceiros();
   }
 
+  // --- CONTROLES DE PERÍODO SAÍDAS ---
+  function selecionarMesSaidas() {
+    mostrarTodosMesesSaidas = false;
+    renderizarResumoSaidasPlanilha();
+  }
+
+  function irPara2027Saidas() {
+    mostrarTodosMesesSaidas = false;
+    document.getElementById('filtroMesSaidas').value = '2027-01';
+    renderizarResumoSaidasPlanilha();
+  }
+
+  function verTodosMesesSaidas() {
+    mostrarTodosMesesSaidas = true;
+    renderizarResumoSaidasPlanilha();
+  }
+
+  // --- MAPA DE CADASTRO DE MOTORISTAS E PLACAS ---
+  function construirMapasCadastro() {
+    const mapaPorPlaca = {};
+    const mapaPorNome = {};
+
+    Object.keys(cacheMotoristas).forEach(k => {
+      const m = cacheMotoristas[k];
+      const placaNorm = normalizarPlaca(m.placa);
+      const nomeNorm = normalizarNomeChave(m.nome);
+      const registro = {
+        nome: formatarNomeExibicao(m.nome),
+        placa: (m.placa || '').toUpperCase().trim(),
+        tipologia: m.tipologia || '-',
+        vinculo: m.vinculo || 'Da Casa'
+      };
+
+      if (placaNorm) {
+        mapaPorPlaca[placaNorm] = registro;
+      }
+      if (nomeNorm) {
+        if (!mapaPorNome[nomeNorm]) {
+          mapaPorNome[nomeNorm] = { ...registro, placas: [] };
+        }
+        if (registro.placa && !mapaPorNome[nomeNorm].placas.includes(registro.placa)) {
+          mapaPorNome[nomeNorm].placas.push(registro.placa);
+        }
+      }
+    });
+
+    return { mapaPorPlaca, mapaPorNome };
+  }
+
   // --- MÓDULO MOTORISTAS (COM TIPOLOGIA, VÍNCULO E ORDEM ALFABÉTICA) ---
   function salvarMotorista() {
     const key = document.getElementById('editMotKey').value;
-    const nome = document.getElementById('motNome').value.trim();
+    const nome = formatarNomeExibicao(document.getElementById('motNome').value);
     const placa = document.getElementById('motPlaca').value.trim().toUpperCase();
     const tipologia = document.getElementById('motTipologia').value;
     const vinculo = document.getElementById('motVinculo').value;
@@ -897,6 +983,8 @@
 
     if (!data) { 
       container.innerHTML = '<p style="color:#777; text-align:center;">Nenhum motorista cadastrado.</p>'; 
+      renderizarRelatorioPlanilhas();
+      renderizarResumoSaidasPlanilha();
       return; 
     }
 
@@ -1022,7 +1110,7 @@
         if (!dataFormatted) dataFormatted = `${mesAno}-01`;
 
         let placa = colPlaca >= 0 && row[colPlaca] ? String(row[colPlaca]).toUpperCase().trim() : 'N/A';
-        let motoristaPlanilha = colMotorista >= 0 && row[colMotorista] ? String(row[colMotorista]).trim() : '';
+        let motoristaPlanilha = colMotorista >= 0 && row[colMotorista] ? formatarNomeExibicao(row[colMotorista]) : '';
         let qSaidas = colSaida >= 0 ? (parseInt(row[colSaida]) || 1) : 1;
         let qEntregas = colEntrega >= 0 ? (parseInt(row[colEntrega]) || 1) : 1;
 
@@ -1049,7 +1137,8 @@
 
       db.ref(`importacao_planilhas/${mesAno}`).set(payload)
         .then(() => {
-          alert(`Planilha de ${mesAno} processada com sucesso!\nAs saídas por motorista foram atualizadas.`);
+          alert(`Planilha de ${mesAno} processada com sucesso!\nCarros da Casa agrupados pelo nome e Agregados pela placa.`);
+          mostrarTodosMesesSaidas = false;
           document.getElementById('filtroMesRelatorio').value = mesAno;
           document.getElementById('filtroMesSaidas').value = mesAno;
           fileInput.value = '';
@@ -1091,35 +1180,34 @@
 
     const diasAgrupados = {};
     const placasAgrupadas = {};
-
-    const mapaPlacaMotorista = {};
-    Object.keys(cacheMotoristas).forEach(k => {
-      const m = cacheMotoristas[k];
-      if (m.placa) {
-        mapaPlacaMotorista[m.placa.toUpperCase()] = { nome: m.nome, tipologia: m.tipologia || '-', vinculo: m.vinculo || 'Da Casa' };
-      }
-    });
+    const { mapaPorPlaca } = construirMapasCadastro();
 
     listaRegistros.forEach(item => {
-      sumSaidas += item.saidas;
-      sumEntregas += item.entregas;
+      const qtdS = Number(item.saidas) || 0;
+      const qtdE = Number(item.entregas) || 0;
+      sumSaidas += qtdS;
+      sumEntregas += qtdE;
 
       const diaChave = item.data;
       if (!diasAgrupados[diaChave]) {
         diasAgrupados[diaChave] = { saidas: 0, entregas: 0, placasSet: new Set(), motoristasSet: new Set() };
       }
-      diasAgrupados[diaChave].saidas += item.saidas;
-      diasAgrupados[diaChave].entregas += item.entregas;
+      diasAgrupados[diaChave].saidas += qtdS;
+      diasAgrupados[diaChave].entregas += qtdE;
       
-      const pUpper = item.placa.toUpperCase();
-      if (pUpper) diasAgrupados[diaChave].placasSet.add(pUpper);
+      const pNorm = normalizarPlaca(item.placa);
+      const pExib = (item.placa || 'N/A').toUpperCase().trim();
+      if (pExib) diasAgrupados[diaChave].placasSet.add(pExib);
       
-      const infoMot = mapaPlacaMotorista[pUpper] ? mapaPlacaMotorista[pUpper].nome : (item.motorista || 'Sem Cadastro');
+      const infoMot = mapaPorPlaca[pNorm] ? mapaPorPlaca[pNorm].nome : (item.motorista || 'Sem Cadastro');
       diasAgrupados[diaChave].motoristasSet.add(infoMot);
 
-      if (!placasAgrupadas[pUpper]) { placasAgrupadas[pUpper] = { saidas: 0, entregas: 0 }; }
-      placasAgrupadas[pUpper].saidas += item.saidas;
-      placasAgrupadas[pUpper].entregas += item.entregas;
+      const chaveAgrupPlaca = pNorm || pExib;
+      if (!placasAgrupadas[chaveAgrupPlaca]) {
+        placasAgrupadas[chaveAgrupPlaca] = { placaExib: pExib, saidas: 0, entregas: 0 };
+      }
+      placasAgrupadas[chaveAgrupPlaca].saidas += qtdS;
+      placasAgrupadas[chaveAgrupPlaca].entregas += qtdE;
     });
 
     const mediaGeral = sumSaidas > 0 ? (sumEntregas / sumSaidas).toFixed(1) : 0;
@@ -1131,14 +1219,14 @@
     listaPlacasKeys.forEach(pKey => {
       const infoP = placasAgrupadas[pKey];
       const medP = infoP.saidas > 0 ? (infoP.entregas / infoP.saidas).toFixed(1) : 0;
-      const cad = mapaPlacaMotorista[pKey] || { nome: 'Motorista Não Cadastrado', tipologia: '-', vinculo: '-' };
+      const cad = mapaPorPlaca[pKey] || { nome: 'Motorista Não Cadastrado', tipologia: '-', vinculo: '-' };
 
       const classeSaida = infoP.saidas < 15 ? 'saida-red' : 'saida-green';
       const badgeSaida = infoP.saidas < 15 ? `<span class="badge badge-danger">⚠️ ${infoP.saidas} saída(s)</span>` : `<b>${infoP.saidas} saída(s)</b>`;
 
       const trP = document.createElement('tr');
       trP.innerHTML = `
-        <td><span class="badge badge-info">${pKey}</span></td>
+        <td><span class="badge badge-info">${infoP.placaExib}</span></td>
         <td><b>${cad.nome}</b></td>
         <td><span class="badge badge-done">${cad.tipologia}</span></td>
         <td><small>${cad.vinculo}</small></td>
@@ -1168,79 +1256,139 @@
     });
   }
 
-  // --- EXIBIÇÃO DE SAÍDAS COM REGRA < 15 SAÍDAS EM VERMELHO ---
+  // --- EXIBIÇÃO DE SAÍDAS: CARROS DA CASA JUNTOS POR NOME | AGREGADOS/TERCEIROS POR PLACA ---
   function renderizarResumoSaidasPlanilha() {
     const mesFiltro = document.getElementById('filtroMesSaidas').value;
+    const subtitulo = document.getElementById('subtituloPeriodoSaidas');
     const driverSummary = document.getElementById('driverSummary');
     const tbodyVeiculos = document.getElementById('tbViagens');
 
     driverSummary.innerHTML = '';
     tbodyVeiculos.innerHTML = '';
 
-    if (!mesFiltro || !cachePlanilhas[mesFiltro]) {
-      driverSummary.innerHTML = '<p style="color:#777;">Nenhuma planilha importada para o mês selecionado.</p>';
-      tbodyVeiculos.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#777;">Nenhum dado de veículo para este mês.</td></tr>';
+    if (subtitulo) {
+      subtitulo.textContent = mostrarTodosMesesSaidas
+        ? 'Período selecionado: Todos os meses/anos'
+        : `Período selecionado: ${mesFiltro || 'Nenhum'}`;
+    }
+
+    let registros = [];
+    if (mostrarTodosMesesSaidas) {
+      Object.keys(cachePlanilhas).forEach(mesKey => {
+        const lista = (cachePlanilhas[mesKey] && cachePlanilhas[mesKey].registros) || [];
+        registros = registros.concat(lista);
+      });
+    } else if (mesFiltro && cachePlanilhas[mesFiltro]) {
+      registros = cachePlanilhas[mesFiltro].registros || [];
+    }
+
+    if (registros.length === 0) {
+      driverSummary.innerHTML = '<p style="color:#777;">Nenhuma planilha importada para o período selecionado.</p>';
+      tbodyVeiculos.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#777;">Nenhum dado de veículo para este período.</td></tr>';
       return;
     }
 
-    const registros = cachePlanilhas[mesFiltro].registros || [];
-    const motoristasContagem = {};
+    const { mapaPorPlaca, mapaPorNome } = construirMapasCadastro();
+    const gruposConsolidados = {};
     const veiculosContagem = {};
 
-    const mapaPlacaMotorista = {};
-    Object.keys(cacheMotoristas).forEach(k => {
-      const m = cacheMotoristas[k];
-      if (m.placa) {
-        mapaPlacaMotorista[m.placa.toUpperCase()] = { nome: m.nome, tipologia: m.tipologia || '-', vinculo: m.vinculo || 'Da Casa' };
-      }
-    });
-
     registros.forEach(item => {
-      const pUpper = item.placa.toUpperCase();
-      const cad = mapaPlacaMotorista[pUpper] || { nome: item.motorista || 'Não Identificado', tipologia: '-', vinculo: '-' };
-      
-      if (!motoristasContagem[cad.nome]) { motoristasContagem[cad.nome] = 0; }
-      motoristasContagem[cad.nome] += item.saidas;
+      const pNorm = normalizarPlaca(item.placa);
+      const pExib = (item.placa || 'N/A').toUpperCase().trim();
+      const nomePlanilhaNorm = normalizarNomeChave(item.motorista);
+      const qtdS = Number(item.saidas) || 0;
 
-      if (!veiculosContagem[pUpper]) {
-        veiculosContagem[pUpper] = { totalSaidas: 0, motorista: cad.nome, tipologia: cad.tipologia, vinculo: cad.vinculo };
+      // Descobre cadastro pela placa ou pelo nome da planilha
+      const cadPlaca = mapaPorPlaca[pNorm];
+      const cadNome = mapaPorNome[nomePlanilhaNorm];
+      const cad = cadPlaca || cadNome || null;
+
+      const vinculo = cad ? cad.vinculo : 'Da Casa';
+      const nomeExibicao = cad ? cad.nome : (formatarNomeExibicao(item.motorista) || 'Não Identificado');
+      const tipologia = cad ? cad.tipologia : '-';
+      const ehAgregadoOuTerceiro = (vinculo === 'Agregado' || vinculo === 'Terceiro');
+
+      // REGRA DE AGRUPAMENTO:
+      // - Se for Agregado ou Terceiro: agrupa PELA PLACA
+      // - Se for Da Casa: agrupa PELO NOME NORMALIZADO (juntando nomes iguais)
+      let chaveGrupo = '';
+      if (ehAgregadoOuTerceiro && pNorm) {
+        chaveGrupo = `PLACA_${pNorm}`;
+      } else {
+        const chaveNome = normalizarNomeChave(nomeExibicao);
+        chaveGrupo = chaveNome ? `CASA_${chaveNome}` : `PLACA_${pNorm || pExib}`;
       }
-      veiculosContagem[pUpper].totalSaidas += item.saidas;
+
+      if (!gruposConsolidados[chaveGrupo]) {
+        gruposConsolidados[chaveGrupo] = {
+          titulo: ehAgregadoOuTerceiro ? (pExib || nomeExibicao) : nomeExibicao,
+          subtitulo: ehAgregadoOuTerceiro ? `${nomeExibicao} • ${vinculo}` : `🏠 Da Casa`,
+          placasSet: new Set(),
+          totalSaidas: 0,
+          vinculo: vinculo,
+          ehAgregado: ehAgregadoOuTerceiro
+        };
+      }
+
+      gruposConsolidados[chaveGrupo].totalSaidas += qtdS;
+      if (pExib && pExib !== 'N/A') {
+        gruposConsolidados[chaveGrupo].placasSet.add(pExib);
+      }
+
+      // Tabela consolidada por veículo/placa
+      const chaveVeiculo = pNorm || pExib;
+      if (!veiculosContagem[chaveVeiculo]) {
+        veiculosContagem[chaveVeiculo] = {
+          placaExib: pExib,
+          totalSaidas: 0,
+          motorista: nomeExibicao,
+          tipologia: tipologia,
+          vinculo: vinculo
+        };
+      }
+      veiculosContagem[chaveVeiculo].totalSaidas += qtdS;
     });
 
-    const listaMots = Object.keys(motoristasContagem).sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }));
+    const listaGrupos = Object.values(gruposConsolidados).sort((a, b) =>
+      a.titulo.localeCompare(b.titulo, 'pt-BR', { sensitivity: 'base' })
+    );
     
-    if (listaMots.length === 0) {
-      driverSummary.innerHTML = '<p style="color:#777;">Nenhuma saída neste mês.</p>';
+    if (listaGrupos.length === 0) {
+      driverSummary.innerHTML = '<p style="color:#777;">Nenhuma saída neste período.</p>';
     } else {
-      listaMots.forEach(nome => {
-        const totalS = motoristasContagem[nome];
+      listaGrupos.forEach(grupo => {
+        const totalS = grupo.totalSaidas;
         const ehBaixaSaida = totalS < 15;
+        const placasLista = Array.from(grupo.placasSet).join(', ');
+        const infoExtra = grupo.ehAgregado
+          ? `${grupo.subtitulo}`
+          : `🏠 Da Casa${placasLista ? ` • Placa(s): ${placasLista}` : ''}`;
 
         const card = document.createElement('div');
         card.className = `driver-card ${ehBaixaSaida ? 'card-baixa-saida' : ''}`;
         card.innerHTML = `
           <div class="driver-card-header">
-            <span class="driver-name">${nome}</span>
+            <span class="driver-name">${grupo.ehAgregado ? '🚚 ' : '👨‍✈️ '}${grupo.titulo}</span>
             <span class="driver-count ${ehBaixaSaida ? 'count-red' : ''}">${totalS} saída(s) ${ehBaixaSaida ? '⚠️' : ''}</span>
           </div>
-          <div class="driver-last-update">${ehBaixaSaida ? '🚨 Menos de 15 saídas no mês' : '✅ Meta de saídas atingida'}</div>
+          <div class="driver-sub">${infoExtra}</div>
+          <div class="driver-last-update">${ehBaixaSaida ? '🚨 Menos de 15 saídas no período' : '✅ Meta de saídas atingida'}</div>
         `;
         driverSummary.appendChild(card);
       });
     }
 
-    const listaPlacas = Object.keys(veiculosContagem).sort();
-    if (listaPlacas.length === 0) {
+    const listaVeiculosKeys = Object.keys(veiculosContagem).sort();
+    if (listaVeiculosKeys.length === 0) {
       tbodyVeiculos.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#777;">Nenhum registro.</td></tr>';
     } else {
-      listaPlacas.forEach(placa => {
-        const infoV = veiculosContagem[placa];
+      listaVeiculosKeys.forEach(vKey => {
+        const infoV = veiculosContagem[vKey];
         const ehBaixa = infoV.totalSaidas < 15;
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><span class="badge badge-info">${placa}</span></td>
+          <td><span class="badge badge-info">${infoV.placaExib}</span></td>
           <td class="${ehBaixa ? 'saida-red' : 'saida-green'}"><b>${infoV.totalSaidas} saída(s) ${ehBaixa ? '🚨 (Abaixo de 15)' : ''}</b></td>
           <td><b>${infoV.motorista}</b></td>
           <td><span class="badge badge-done">${infoV.tipologia}</span></td>
